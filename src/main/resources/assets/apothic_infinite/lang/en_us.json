@@ -1,0 +1,13 @@
+{
+  "message.apothic_infinite.lol": "Vanishing Curse has destroyed the world; don't think you can load it again.",
+  "item.apothic_infinite.curse_breaker": "Curse Breaker",
+  "tooltip.apothic_infinite.curse_breaker.desc": "A mystical scroll that purifies the most stubborn hexes.",
+  "tooltip.apothic_infinite.curse_breaker.usage": "Usage: Pick up this item in your inventory and Right-Click it onto a cursed item to remove all curses.",
+
+  "item.apothic_infinite.config_checker": "Infernum libri",
+  "tooltip.apothic_infinite.config_checker.warning": "[WARNING] Configuration Changes",
+  "tooltip.apothic_infinite.config_checker.instruction": "Use command `/apoinf <setting_name> <value>` to change settings.",
+  "tooltip.apothic_infinite.config_checker.detail": "Example: `/apoinf max_sockets 50`. Permissions are required. To edit settings without permissions, edit `world/serverconfig/apo_inf-server.toml`.",
+
+  "message.apothic_infinite.config_changed": "Set %s to %s."
+}

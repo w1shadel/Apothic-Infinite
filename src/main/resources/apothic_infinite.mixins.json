@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.maxwell.apothic_infinite.mixin",
+  "plugin": "com.maxwell.apothic_infinite.mixin.ApothicInfiniteMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "affix.AffixInstanceMixin",
+    "affix.AttributeAffixMixin",
+    "affix.ItemAffixesBuilderMixin",
+    "affix.ItemAffixesMixin",
+    "affix.ReforgingMenuMixin",
+    "augment.AugmentingMenuMixin",
+    "compat.AncientReforgingMenuMixin",
+    "enchant.ApothEnchantmentHelperMixin",
+    "enchant.ApothEnchantmentMenuMixin",
+    "enchant.EnchHooksModifierMixin",
+    "enchant.EnchantmentHelperMixin",
+    "enchant.EnchantmentMixin",
+    "loot.LootCategoryMixin",
+    "loot.LootControllerMixin",
+    "socket.ApothComponentsMixin",
+    "socket.SocketHelperMixin",
+    "spawner.VanillaStatMixin"
+  ],
+  "client": [
+    "client.AugmentingScreenMixin",
+    "client.SocketTooltipGroupingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
