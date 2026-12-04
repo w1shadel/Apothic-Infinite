@@ -11,6 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class EnchantmentMixin {
     @Inject(method = "getMaxLevel", at = @At("RETURN"), cancellable = true)
     private void apothInf$liftVanillaMaxLevel(CallbackInfoReturnable<Integer> cir) {
+        if (!InfiniteConfig.getSafe(InfiniteConfig.ENABLE_UNLIMITED_ENCHANT_LEVEL)) {
+            return;
+        }
         Enchantment self = (Enchantment) (Object) this;
         if (self.isCurse() && !InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES)) {
             cir.setReturnValue(1);

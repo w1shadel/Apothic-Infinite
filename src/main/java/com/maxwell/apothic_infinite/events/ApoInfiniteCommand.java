@@ -1,4 +1,4 @@
-package com.maxwell.apothic_infinite.command;
+package com.maxwell.apothic_infinite.events;
 
 import com.maxwell.apothic_infinite.ApothicInfinite;
 import com.maxwell.apothic_infinite.InfiniteConfig;
@@ -32,6 +32,8 @@ public class ApoInfiniteCommand {
                 .then(boolOption("allow_high_level_curses", InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES))
                 .then(boolOption("give_config_book_on_join", InfiniteConfig.GIVE_CONFIG_BOOK_ON_JOIN))
                 .then(boolOption("enable_world_destruction", InfiniteConfig.ENABLE_WORLD_DESTRUCTION))
+                .then(boolOption("enable_unlimited_enchant_level", InfiniteConfig.ENABLE_UNLIMITED_ENCHANT_LEVEL))
+                .then(boolOption("force_clamp_existing_enchants", InfiniteConfig.FORCE_CLAMP_EXISTING_ENCHANTS))
         );
     }
 

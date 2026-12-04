@@ -1,6 +1,7 @@
 package com.maxwell.apothic_infinite.mixin.enchant;
 
 import com.maxwell.apothic_infinite.InfiniteConfig;
+import com.maxwell.apothic_infinite.adventure.enchant.EnchantLimitHelper;
 import dev.shadowsoffire.apotheosis.ench.table.RealEnchantmentHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +19,7 @@ import java.util.*;
 @Mixin(value = RealEnchantmentHelper.class, remap = false)
 public class RealEnchantmentHelperMixin {
 
-    @ModifyVariable(method = "selectEnchantment", at = @At(value = "STORE", ordinal = 0), name = "enchants")
+    @ModifyVariable(method = "selectEnchantment", at = @At(value = "STORE", ordinal = 0), remap = false, name = "enchants")
     private static Map<Enchantment, Integer> apothInf$bypassExistingEnchantFilter(Map<Enchantment, Integer> original) {
         if (InfiniteConfig.getSafe(InfiniteConfig.ENABLE_INFINITE_ENCHANTING)) {
             return Collections.emptyMap();
@@ -36,17 +37,11 @@ public class RealEnchantmentHelperMixin {
 
         Map<Enchantment, Integer> existing = EnchantmentHelper.getEnchantments(pStack);
         List<EnchantmentInstance> modified = new ArrayList<>(original.size());
-        int safeLimit = Math.min(InfiniteConfig.getSafe(InfiniteConfig.MAX_ENCHANTMENT_LEVEL), 255);
-        boolean allowCurses = InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES);
 
         for (EnchantmentInstance inst : original) {
-            int newLevel;
-            if (inst.enchantment.isCurse() && !allowCurses) {
-                newLevel = 1;
-            } else {
-                int current = existing.getOrDefault(inst.enchantment, 0);
-                newLevel = Math.min(current + inst.level, safeLimit);
-            }
+            int max = EnchantLimitHelper.getEffectiveMaxLevel(inst.enchantment);
+            int current = existing.getOrDefault(inst.enchantment, 0);
+            int newLevel = Math.min(current + inst.level, max);
             modified.add(new EnchantmentInstance(inst.enchantment, newLevel));
         }
         cir.setReturnValue(modified);

@@ -17,6 +17,8 @@ public class InfiniteConfig {
     public static final ForgeConfigSpec.BooleanValue ALLOW_HIGH_LEVEL_CURSES;
     public static final ForgeConfigSpec.BooleanValue GIVE_CONFIG_BOOK_ON_JOIN;
     public static final ForgeConfigSpec.BooleanValue ENABLE_WORLD_DESTRUCTION;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_UNLIMITED_ENCHANT_LEVEL;
+    public static final ForgeConfigSpec.BooleanValue FORCE_CLAMP_EXISTING_ENCHANTS;
 
     static {
         BUILDER.comment(
@@ -81,6 +83,20 @@ public class InfiniteConfig {
                         "while allowing other enchantments to scale infinitely."
                 )
                 .define("allow_high_level_curses", false);
+
+        ENABLE_UNLIMITED_ENCHANT_LEVEL = BUILDER
+                .comment(
+                        "If true, enchantment max levels are expanded up to 'max_enchantment_level'.",
+                        "If false, the original max levels configured by Apotheosis / Vanilla are used."
+                )
+                .define("enable_unlimited_enchant_level", false);
+
+        FORCE_CLAMP_EXISTING_ENCHANTS = BUILDER
+                .comment(
+                        "If true, existing enchantments on items in players' inventories that exceed",
+                        "the current active limit (either base mod limit or 'max_enchantment_level') will be permanently lowered."
+                )
+                .define("force_clamp_existing_enchants", true);
         BUILDER.pop();
 
         BUILDER.comment("--------------------------------------------------").push("Misc");

@@ -1,6 +1,7 @@
 package com.maxwell.apothic_infinite.mixin.enchant;
 
 import com.maxwell.apothic_infinite.InfiniteConfig;
+import com.maxwell.apothic_infinite.adventure.enchant.EnchantLimitHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -20,20 +21,21 @@ public class EnchantmentHelperMixin {
         Map<Enchantment, Integer> original = cir.getReturnValue();
         if (original.isEmpty()) return;
 
-        int maxLevel = Math.min(InfiniteConfig.getSafe(InfiniteConfig.MAX_ENCHANTMENT_LEVEL), 255);
-        boolean allowCurses = InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES);
+        boolean unlimited = InfiniteConfig.getSafe(InfiniteConfig.ENABLE_UNLIMITED_ENCHANT_LEVEL);
+        boolean forceClamp = InfiniteConfig.getSafe(InfiniteConfig.FORCE_CLAMP_EXISTING_ENCHANTS);
+        if (!unlimited && !forceClamp) return;
 
         Map<Enchantment, Integer> capped = null;
         for (Map.Entry<Enchantment, Integer> entry : original.entrySet()) {
             Enchantment ench = entry.getKey();
             int level = entry.getValue();
-            int cappedLevel = (ench.isCurse() && !allowCurses) ? 1 : Math.min(level, maxLevel);
+            int max = EnchantLimitHelper.getEffectiveMaxLevel(ench);
 
-            if (cappedLevel != level) {
+            if (level > max) {
                 if (capped == null) {
                     capped = new LinkedHashMap<>(original);
                 }
-                capped.put(ench, cappedLevel);
+                capped.put(ench, max);
             }
         }
 
@@ -47,13 +49,13 @@ public class EnchantmentHelperMixin {
         int original = cir.getReturnValue();
         if (original <= 0) return;
 
-        int maxLevel = Math.min(InfiniteConfig.getSafe(InfiniteConfig.MAX_ENCHANTMENT_LEVEL), 255);
-        boolean allowCurses = InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES);
+        boolean unlimited = InfiniteConfig.getSafe(InfiniteConfig.ENABLE_UNLIMITED_ENCHANT_LEVEL);
+        boolean forceClamp = InfiniteConfig.getSafe(InfiniteConfig.FORCE_CLAMP_EXISTING_ENCHANTS);
+        if (!unlimited && !forceClamp) return;
 
-        if (enchantment.isCurse() && !allowCurses) {
-            cir.setReturnValue(1);
-        } else if (original > maxLevel) {
-            cir.setReturnValue(maxLevel);
+        int max = EnchantLimitHelper.getEffectiveMaxLevel(enchantment);
+        if (original > max) {
+            cir.setReturnValue(max);
         }
     }
 }

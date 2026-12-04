@@ -9,10 +9,12 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value = EnchHooks.class, remap = false)
 public class EnchHooksModifierMixin {
+
     @ModifyReturnValue(method = {"getMaxLevel", "getMaxLootLevel"}, at = @At("RETURN"))
     private static int apothInf$modifyInfiniteLevels(int original, Enchantment ench) {
-        if (ench == null) return original;
-
+        if (ench == null || !InfiniteConfig.getSafe(InfiniteConfig.ENABLE_UNLIMITED_ENCHANT_LEVEL)) {
+            return original;
+        }
         if (ench.isCurse() && !InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES)) {
             return 1;
         }
