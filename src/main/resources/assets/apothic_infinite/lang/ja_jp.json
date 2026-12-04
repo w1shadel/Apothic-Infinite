@@ -1,0 +1,13 @@
+{
+  "message.apothic_infinite.lol": "消滅の呪いが世界を破壊しました、二度とロード出来ると思うなよ。",
+  "item.apothic_infinite.curse_breaker": "浄化のスクロール",
+  "tooltip.apothic_infinite.curse_breaker.desc": "あらゆる呪いを無に帰す神秘的な巻物。",
+  "tooltip.apothic_infinite.curse_breaker.usage": "使い方：インベントリ内でこの巻物を持ち、呪われたアイテムの上に重ねて右クリックすることで呪いを除去します。",
+
+  "item.apothic_infinite.config_checker": "業火の本",
+  "tooltip.apothic_infinite.config_checker.warning": "【警告】設定の変更について",
+  "tooltip.apothic_infinite.config_checker.instruction": "コマンド `/apoinf <設定名> <値>` で設定を変更できます。",
+  "tooltip.apothic_infinite.config_checker.detail": "例: `/apoinf max_sockets 50`。権限が必要です。権限無しで変更したい場合は `world/serverconfig/apo_inf-server.toml` を編集してください。",
+
+  "message.apothic_infinite.config_changed": "%s を %s に設定しました。"
+}
