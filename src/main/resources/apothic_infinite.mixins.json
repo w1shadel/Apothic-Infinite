@@ -21,6 +21,8 @@
     "loot.LootControllerMixin",
     "socket.ApothComponentsMixin",
     "socket.SocketHelperMixin",
+    "spawner.LevelStatMixin",
+    "spawner.PercentageStatMixin",
     "spawner.VanillaStatMixin"
   ],
   "client": [
