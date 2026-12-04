@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.maxwell.apothic_infinite.mixin",
+  "refmap": "apothic_infinite.refmap.json",
   "plugin": "com.maxwell.apothic_infinite.mixin.ApothicInfiniteMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
