@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = ApothEnchantmentMenu.class, remap = false)
 public class ApothEnchantmentMenuMixin {
     @Inject(method = "isEnchantableEnough", at = @At("RETURN"), cancellable = true)
-    private static void allowEnchantingEvenIfEnchanted(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (InfiniteConfig.ENABLE_INFINITE_ENCHANTING.get()) {
+    private static void apothInf$allowEnchantingEvenIfEnchanted(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+        if (InfiniteConfig.getSafe(InfiniteConfig.ENABLE_INFINITE_ENCHANTING)) {
             cir.setReturnValue(true);
         }
     }

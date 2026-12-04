@@ -1,4 +1,5 @@
 package com.maxwell.apothic_infnite.mixin.enchant;
+
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.maxwell.apothic_infnite.InfiniteConfig;
 import dev.shadowsoffire.apotheosis.ench.asm.EnchHooks;
@@ -8,15 +9,13 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value = EnchHooks.class, remap = false)
 public class EnchHooksModifierMixin {
-
     @ModifyReturnValue(method = {"getMaxLevel", "getMaxLootLevel"}, at = @At("RETURN"))
-    private static int apoth_modifyInfiniteLevels(int original, Enchantment ench) {
+    private static int apothInf$modifyInfiniteLevels(int original, Enchantment ench) {
         if (ench == null) return original;
 
-        if (ench.isCurse() && !InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES.get()) {
+        if (ench.isCurse() && !InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES)) {
             return 1;
         }
-
-        return Math.min(InfiniteConfig.MAX_ENCHANTMENT_LEVEL.get(), 255);
+        return Math.min(InfiniteConfig.getSafe(InfiniteConfig.MAX_ENCHANTMENT_LEVEL), 255);
     }
 }

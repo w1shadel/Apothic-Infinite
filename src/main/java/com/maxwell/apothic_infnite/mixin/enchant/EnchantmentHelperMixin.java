@@ -16,44 +16,39 @@ import java.util.Map;
 public class EnchantmentHelperMixin {
 
     @Inject(method = "getEnchantments(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Map;", at = @At("RETURN"), cancellable = true)
-    private static void apoth_capEnchantments(ItemStack stack, CallbackInfoReturnable<Map<Enchantment, Integer>> cir) {
+    private static void apothInf$capEnchantments(ItemStack stack, CallbackInfoReturnable<Map<Enchantment, Integer>> cir) {
         Map<Enchantment, Integer> original = cir.getReturnValue();
         if (original.isEmpty()) return;
 
-        int maxLevel = InfiniteConfig.MAX_ENCHANTMENT_LEVEL.get();
-        boolean allowCurses = InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES.get();
-        boolean changed = false;
+        int maxLevel = Math.min(InfiniteConfig.getSafe(InfiniteConfig.MAX_ENCHANTMENT_LEVEL), 255);
+        boolean allowCurses = InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES);
 
-        Map<Enchantment, Integer> capped = new LinkedHashMap<>();
+        Map<Enchantment, Integer> capped = null;
         for (Map.Entry<Enchantment, Integer> entry : original.entrySet()) {
-            int level = entry.getValue();
             Enchantment ench = entry.getKey();
-            int cappedLevel = level;
-
-            if (ench.isCurse() && !allowCurses) {
-                cappedLevel = 1;
-            } else if (level > maxLevel) {
-                cappedLevel = maxLevel;
-            }
+            int level = entry.getValue();
+            int cappedLevel = (ench.isCurse() && !allowCurses) ? 1 : Math.min(level, maxLevel);
 
             if (cappedLevel != level) {
-                changed = true;
+                if (capped == null) {
+                    capped = new LinkedHashMap<>(original);
+                }
+                capped.put(ench, cappedLevel);
             }
-            capped.put(ench, cappedLevel);
         }
 
-        if (changed) {
+        if (capped != null) {
             cir.setReturnValue(capped);
         }
     }
 
     @Inject(method = "getItemEnchantmentLevel(Lnet/minecraft/world/item/enchantment/Enchantment;Lnet/minecraft/world/item/ItemStack;)I", at = @At("RETURN"), cancellable = true)
-    private static void apoth_capItemEnchantmentLevel(Enchantment enchantment, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+    private static void apothInf$capItemEnchantmentLevel(Enchantment enchantment, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         int original = cir.getReturnValue();
-        if (original == 0) return;
+        if (original <= 0) return;
 
-        int maxLevel = InfiniteConfig.MAX_ENCHANTMENT_LEVEL.get();
-        boolean allowCurses = InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES.get();
+        int maxLevel = Math.min(InfiniteConfig.getSafe(InfiniteConfig.MAX_ENCHANTMENT_LEVEL), 255);
+        boolean allowCurses = InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES);
 
         if (enchantment.isCurse() && !allowCurses) {
             cir.setReturnValue(1);

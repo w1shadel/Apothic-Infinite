@@ -31,10 +31,10 @@ public class GemTooltipRenderer {
         for (int i = 0; i < entries.size(); i++) {
             GemGroupEntry entry = entries.get(i);
             Component desc = SocketTooltipRenderer.getSocketDesc(entry.instance());
-            Component finalSafeText = entry.count() > 1
+            Component text = entry.count() > 1
                     ? desc.copy().append(Component.literal(" x" + entry.count()))
                     : desc;
-            font.drawInBatch(finalSafeText, x + 12, y + 1 + spacing * i, 0xAABBCC, true, matrix, buffer, Font.DisplayMode.NORMAL, 0, 15728880);
+            font.drawInBatch(text, x + 12, y + 1 + spacing * i, 0xAABBCC, true, matrix, buffer, Font.DisplayMode.NORMAL, 0, 15728880);
         }
     }
 }

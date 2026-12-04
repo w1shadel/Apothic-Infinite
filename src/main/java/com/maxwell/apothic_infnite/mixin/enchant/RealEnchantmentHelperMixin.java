@@ -18,26 +18,26 @@ import java.util.*;
 @Mixin(value = RealEnchantmentHelper.class, remap = false)
 public class RealEnchantmentHelperMixin {
 
-    @ModifyVariable(method = "selectEnchantment", at = @At(value = "STORE", ordinal = 0), remap = false, name = "enchants")
-    private static Map<Enchantment, Integer> bypassExistingEnchantFilter(Map<Enchantment, Integer> original) {
-        if (InfiniteConfig.ENABLE_INFINITE_ENCHANTING.get()) {
+    @ModifyVariable(method = "selectEnchantment", at = @At(value = "STORE", ordinal = 0), name = "enchants")
+    private static Map<Enchantment, Integer> apothInf$bypassExistingEnchantFilter(Map<Enchantment, Integer> original) {
+        if (InfiniteConfig.getSafe(InfiniteConfig.ENABLE_INFINITE_ENCHANTING)) {
             return Collections.emptyMap();
         }
         return original;
     }
 
     @Inject(method = "selectEnchantment", at = @At("RETURN"), cancellable = true)
-    private static void apoth_applyAdditiveLevels(RandomSource pRandom, ItemStack pStack, int pLevel, float quanta, float arcana, float rectification, boolean treasure, Set<Enchantment> blacklist, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
-        if (!InfiniteConfig.ENABLE_INFINITE_ENCHANTING.get()) {
+    private static void apothInf$applyAdditiveLevels(RandomSource pRandom, ItemStack pStack, int pLevel, float quanta, float arcana, float rectification, boolean treasure, Set<Enchantment> blacklist, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
+        if (!InfiniteConfig.getSafe(InfiniteConfig.ENABLE_INFINITE_ENCHANTING)) {
             return;
         }
         List<EnchantmentInstance> original = cir.getReturnValue();
         if (original == null || original.isEmpty()) return;
 
         Map<Enchantment, Integer> existing = EnchantmentHelper.getEnchantments(pStack);
-        List<EnchantmentInstance> modified = new ArrayList<>();
-        int safeLimit = Math.min(InfiniteConfig.MAX_ENCHANTMENT_LEVEL.get(), 255);
-        boolean allowCurses = InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES.get();
+        List<EnchantmentInstance> modified = new ArrayList<>(original.size());
+        int safeLimit = Math.min(InfiniteConfig.getSafe(InfiniteConfig.MAX_ENCHANTMENT_LEVEL), 255);
+        boolean allowCurses = InfiniteConfig.getSafe(InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES);
 
         for (EnchantmentInstance inst : original) {
             int newLevel;

@@ -1,19 +1,21 @@
 package com.maxwell.apothic_infnite.command;
 
-import com.maxwell.apothic_infnite.AFP;
+import com.maxwell.apothic_infnite.ApothicInfinite;
 import com.maxwell.apothic_infnite.InfiniteConfig;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = AFP.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = ApothicInfinite.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ApoInfiniteCommand {
 
     @SubscribeEvent
@@ -22,79 +24,50 @@ public class ApoInfiniteCommand {
 
         dispatcher.register(Commands.literal("apoinf")
                 .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("max_sockets")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(1))
-                                .executes(context -> {
-                                    int val = IntegerArgumentType.getInteger(context, "value");
-                                    InfiniteConfig.MAX_SOCKETS.set(val);
-                                    InfiniteConfig.SPEC.save();
-                                    context.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", "max_sockets", val), true);
-                                    return 1;
-                                })))
-                .then(Commands.literal("max_affix_level")
-                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(1.0))
-                                .executes(context -> {
-                                    double val = DoubleArgumentType.getDouble(context, "value");
-                                    InfiniteConfig.MAX_AFFIX_LEVEL.set(val);
-                                    InfiniteConfig.SPEC.save();
-                                    context.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", "max_affix_level", val), true);
-                                    return 1;
-                                })))
-                .then(Commands.literal("min_affix_level")
-                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0))
-                                .executes(context -> {
-                                    double val = DoubleArgumentType.getDouble(context, "value");
-                                    InfiniteConfig.MIN_AFFIX_LEVEL.set(val);
-                                    InfiniteConfig.SPEC.save();
-                                    context.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", "min_affix_level", val), true);
-                                    return 1;
-                                })))
-                .then(Commands.literal("enable_all_items_reforge")
-                        .then(Commands.argument("value", BoolArgumentType.bool())
-                                .executes(context -> {
-                                    boolean val = BoolArgumentType.getBool(context, "value");
-                                    InfiniteConfig.ENABLE_ALL_ITEMS_REFORGE.set(val);
-                                    InfiniteConfig.SPEC.save();
-                                    context.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", "enable_all_items_reforge", val), true);
-                                    return 1;
-                                })))
-                .then(Commands.literal("max_enchantment_level")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(1, 255))
-                                .executes(context -> {
-                                    int val = IntegerArgumentType.getInteger(context, "value");
-                                    InfiniteConfig.MAX_ENCHANTMENT_LEVEL.set(val);
-                                    InfiniteConfig.SPEC.save();
-                                    context.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", "max_enchantment_level", val), true);
-                                    return 1;
-                                })))
-
-                .then(Commands.literal("enable_infinite_enchanting")
-                        .then(Commands.argument("value", BoolArgumentType.bool())
-                                .executes(context -> {
-                                    boolean val = BoolArgumentType.getBool(context, "value");
-                                    InfiniteConfig.ENABLE_INFINITE_ENCHANTING.set(val);
-                                    InfiniteConfig.SPEC.save();
-                                    context.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", "enable_infinite_enchanting", val), true);
-                                    return 1;
-                                })))
-                .then(Commands.literal("allow_high_level_curses")
-                        .then(Commands.argument("value", BoolArgumentType.bool())
-                                .executes(context -> {
-                                    boolean val = BoolArgumentType.getBool(context, "value");
-                                    InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES.set(val);
-                                    InfiniteConfig.SPEC.save();
-                                    context.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", "allow_high_level_curses", val), true);
-                                    return 1;
-                                })))
-                .then(Commands.literal("enable_world_destruction")
-                        .then(Commands.argument("value", BoolArgumentType.bool())
-                                .executes(context -> {
-                                    boolean val = BoolArgumentType.getBool(context, "value");
-                                    InfiniteConfig.ENABLE_WORLD_DESTRUCTION.set(val);
-                                    InfiniteConfig.SPEC.save();
-                                    context.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", "enable_world_destruction", val), true);
-                                    return 1;
-                                })))
+                .then(intOption("max_sockets", InfiniteConfig.MAX_SOCKETS, 1, Integer.MAX_VALUE))
+                .then(doubleOption("max_affix_level", InfiniteConfig.MAX_AFFIX_LEVEL, 1.0))
+                .then(boolOption("enable_all_items_reforge", InfiniteConfig.ENABLE_ALL_ITEMS_REFORGE))
+                .then(intOption("max_enchantment_level", InfiniteConfig.MAX_ENCHANTMENT_LEVEL, 1, 255))
+                .then(boolOption("enable_infinite_enchanting", InfiniteConfig.ENABLE_INFINITE_ENCHANTING))
+                .then(boolOption("allow_high_level_curses", InfiniteConfig.ALLOW_HIGH_LEVEL_CURSES))
+                .then(boolOption("give_config_book_on_join", InfiniteConfig.GIVE_CONFIG_BOOK_ON_JOIN))
+                .then(boolOption("enable_world_destruction", InfiniteConfig.ENABLE_WORLD_DESTRUCTION))
         );
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> intOption(String name, ForgeConfigSpec.IntValue config, int min, int max) {
+        return Commands.literal(name)
+                .then(Commands.argument("value", IntegerArgumentType.integer(min, max))
+                        .executes(ctx -> {
+                            int val = IntegerArgumentType.getInteger(ctx, "value");
+                            config.set(val);
+                            InfiniteConfig.SPEC.save();
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", name, val), true);
+                            return 1;
+                        }));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> doubleOption(String name, ForgeConfigSpec.DoubleValue config, double min) {
+        return Commands.literal(name)
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(min))
+                        .executes(ctx -> {
+                            double val = DoubleArgumentType.getDouble(ctx, "value");
+                            config.set(val);
+                            InfiniteConfig.SPEC.save();
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", name, val), true);
+                            return 1;
+                        }));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> boolOption(String name, ForgeConfigSpec.BooleanValue config) {
+        return Commands.literal(name)
+                .then(Commands.argument("value", BoolArgumentType.bool())
+                        .executes(ctx -> {
+                            boolean val = BoolArgumentType.getBool(ctx, "value");
+                            config.set(val);
+                            InfiniteConfig.SPEC.save();
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.apothic_infnite.config_changed", name, val), true);
+                            return 1;
+                        }));
     }
 }

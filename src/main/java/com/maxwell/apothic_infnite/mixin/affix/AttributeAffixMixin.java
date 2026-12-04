@@ -8,9 +8,8 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin(value = AttributeAffix.class, remap = false)
 public class AttributeAffixMixin {
-
     @ModifyConstant(method = "getAugmentingText", constant = @Constant(floatValue = 1.0F))
-    private float expandAttributeRangeDisplay(float original) {
-        return InfiniteConfig.MAX_AFFIX_LEVEL.get().floatValue();
+    private float apothInf$expandAttributeRangeDisplay(float original) {
+        return InfiniteConfig.getSafe(InfiniteConfig.MAX_AFFIX_LEVEL).floatValue();
     }
 }

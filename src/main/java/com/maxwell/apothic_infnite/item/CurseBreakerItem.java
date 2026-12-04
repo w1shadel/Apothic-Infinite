@@ -34,11 +34,8 @@ public class CurseBreakerItem extends Item {
         ItemStack target = slot.getItem();
         Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(target);
 
-        List<Enchantment> curses = enchants.keySet().stream()
-                .filter(Enchantment::isCurse)
-                .toList();
-
-        if (curses.isEmpty()) {
+        boolean hasCurse = enchants.keySet().stream().anyMatch(Enchantment::isCurse);
+        if (!hasCurse) {
             return false;
         }
 
@@ -52,7 +49,9 @@ public class CurseBreakerItem extends Item {
             scroll.shrink(1);
         }
 
-        player.level().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5F, 1.5F);
+        if (!player.level().isClientSide) {
+            player.level().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5F, 1.5F);
+        }
         return true;
     }
 

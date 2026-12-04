@@ -1,4 +1,4 @@
-package com.maxwell.apothic_infnite.mixin;
+package com.maxwell.apothic_infnite.mixin.spawner;
 
 import dev.shadowsoffire.apotheosis.spawn.modifiers.SpawnerStat;
 import org.spongepowered.asm.mixin.Mixin;
@@ -8,13 +8,13 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(targets = "dev.shadowsoffire.apotheosis.spawn.modifiers.SpawnerStats$ShortStat", remap = false)
 public abstract class ShortStatMixin {
     @ModifyVariable(method = "apply(Ljava/lang/Short;Ljava/lang/Short;Ljava/lang/Short;Ldev/shadowsoffire/apotheosis/spawn/spawner/ApothSpawnerTile;)Z", at = @At("HEAD"), ordinal = 1, argsOnly = true)
-    private Short lovevivi$overrideMin(Short originalMin) {
+    private Short apothInf$overrideMin(Short originalMin) {
         String statId = ((SpawnerStat<?>) this).getId();
         return (short) (statId != null && statId.contains("delay") ? 1 : 0);
     }
 
     @ModifyVariable(method = "apply(Ljava/lang/Short;Ljava/lang/Short;Ljava/lang/Short;Ldev/shadowsoffire/apotheosis/spawn/spawner/ApothSpawnerTile;)Z", at = @At("HEAD"), ordinal = 2, argsOnly = true)
-    private Short lovevivi$overrideMax(Short originalMax) {
-        return (short) 32767;
+    private Short apothInf$overrideMax(Short originalMax) {
+        return Short.MAX_VALUE;
     }
 }

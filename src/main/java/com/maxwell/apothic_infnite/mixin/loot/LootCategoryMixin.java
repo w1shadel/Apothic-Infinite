@@ -14,26 +14,22 @@ import java.util.Objects;
 
 @Mixin(value = LootCategory.class, remap = false)
 public class LootCategoryMixin {
-    @Inject(method = "forItem", at = @At("HEAD"), cancellable = true)
-    private static void lovevivi$makeEverythingReforgeable(ItemStack stack, CallbackInfoReturnable<LootCategory> cir) {
-        if (!InfiniteConfig.ENABLE_ALL_ITEMS_REFORGE.get() || stack.isEmpty()) return;
-        LootCategory original = LootCategory.VALUES.stream()
-                .filter(c -> c.isValid(stack))
-                .findFirst()
-                .orElse(LootCategory.NONE);
-        if (original == LootCategory.NONE) {
-            List<LootCategory> pool = lovevivi$getEnabledCategories();
-            if (!pool.isEmpty()) {
-                int hash = Math.abs(stack.getItem().getDescriptionId().hashCode());
-                LootCategory pseudoCat = pool.get(hash % pool.size());
-                cir.setReturnValue(pseudoCat);
-            }
+
+    @Inject(method = "forItem", at = @At("RETURN"), cancellable = true)
+    private static void apothInf$makeEverythingReforgeable(ItemStack stack, CallbackInfoReturnable<LootCategory> cir) {
+        if (cir.getReturnValue() != LootCategory.NONE || stack.isEmpty()) return;
+        if (!InfiniteConfig.getSafe(InfiniteConfig.ENABLE_ALL_ITEMS_REFORGE)) return;
+
+        List<LootCategory> pool = apothInf$getEnabledCategories();
+        if (!pool.isEmpty()) {
+            int hash = Math.abs(stack.getItem().getDescriptionId().hashCode());
+            cir.setReturnValue(pool.get(hash % pool.size()));
         }
     }
 
     @Unique
-    private static List<LootCategory> lovevivi$getEnabledCategories() {
-        return InfiniteConfig.REFORGEABLE_CATEGORY_LIST.get().stream()
+    private static List<LootCategory> apothInf$getEnabledCategories() {
+        return InfiniteConfig.getSafe(InfiniteConfig.REFORGEABLE_CATEGORY_LIST).stream()
                 .map(LootCategory::byId)
                 .filter(Objects::nonNull)
                 .filter(c -> !c.isNone())

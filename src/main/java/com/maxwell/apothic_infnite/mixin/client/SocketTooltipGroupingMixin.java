@@ -1,4 +1,4 @@
-package com.maxwell.apothic_infnite.mixin;
+package com.maxwell.apothic_infnite.mixin.client;
 
 import com.maxwell.apothic_infnite.adventure.client.GemGroupEntry;
 import com.maxwell.apothic_infnite.adventure.client.GemTooltipRenderer;
@@ -12,6 +12,7 @@ import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -21,19 +22,25 @@ import java.util.*;
 
 @Mixin(value = SocketTooltipRenderer.class, priority = Integer.MAX_VALUE)
 public abstract class SocketTooltipGroupingMixin {
-    @Shadow
+    @Shadow(remap = false)
     @Final
     private int spacing;
-    private List<GemGroupEntry> lovevivi$entries;
-    private boolean lovevivi$isGrouped = false;
+
+    @Unique
+    private List<GemGroupEntry> apothInf$entries;
+    @Unique
+    private boolean apothInf$isGrouped = false;
 
     @Inject(method = "<init>", at = @At("RETURN"), remap = false)
-    private void lovevivi$onInit(SocketTooltipRenderer.SocketComponent comp, CallbackInfo ci) {
+    private void apothInf$onInit(SocketTooltipRenderer.SocketComponent comp, CallbackInfo ci) {
         try {
-            if (comp == null || comp.gems() == null || comp.gems().gems() == null || comp.gems().size() < 4) return;
-            this.lovevivi$entries = new ArrayList<>();
+            if (comp == null || comp.gems() == null || comp.gems().gems() == null || comp.gems().size() < 4) {
+                return;
+            }
+            this.apothInf$entries = new ArrayList<>();
             Map<GemTypeKey, Integer> counts = new LinkedHashMap<>();
             Map<GemTypeKey, GemInstance> examples = new HashMap<>();
+
             for (GemInstance inst : comp.gems().gems()) {
                 GemTypeKey key;
                 if (!inst.isValid() || inst.gem() == null || !inst.gem().isBound() || inst.rarity() == null || !inst.rarity().isBound()) {
@@ -44,33 +51,34 @@ public abstract class SocketTooltipGroupingMixin {
                 counts.put(key, counts.getOrDefault(key, 0) + 1);
                 examples.putIfAbsent(key, inst);
             }
-            counts.forEach((k, v) -> this.lovevivi$entries.add(new GemGroupEntry(examples.get(k), v)));
-            this.lovevivi$isGrouped = true;
+
+            counts.forEach((k, v) -> this.apothInf$entries.add(new GemGroupEntry(examples.get(k), v)));
+            this.apothInf$isGrouped = true;
         } catch (Throwable t) {
-            this.lovevivi$isGrouped = false;
+            this.apothInf$isGrouped = false;
         }
     }
 
     @Inject(method = "getHeight", at = @At("RETURN"), cancellable = true, require = 0)
-    private void lovevivi$modifyHeight(CallbackInfoReturnable<Integer> cir) {
-        if (lovevivi$isGrouped && lovevivi$entries != null) {
-            cir.setReturnValue(this.spacing * lovevivi$entries.size());
+    private void apothInf$modifyHeight(CallbackInfoReturnable<Integer> cir) {
+        if (this.apothInf$isGrouped && this.apothInf$entries != null) {
+            cir.setReturnValue(this.spacing * this.apothInf$entries.size());
         }
     }
 
     @Inject(method = "renderImage", at = @At("HEAD"), cancellable = true, require = 0)
-    private void lovevivi$renderImage(Font font, int x, int y, GuiGraphics gfx, CallbackInfo ci) {
-        if (lovevivi$isGrouped && lovevivi$entries != null) {
+    private void apothInf$renderImage(Font font, int x, int y, GuiGraphics gfx, CallbackInfo ci) {
+        if (this.apothInf$isGrouped && this.apothInf$entries != null) {
             ci.cancel();
-            GemTooltipRenderer.render(lovevivi$entries, this.spacing, x, y, gfx);
+            GemTooltipRenderer.render(this.apothInf$entries, this.spacing, x, y, gfx);
         }
     }
 
     @Inject(method = "renderText", at = @At("HEAD"), cancellable = true, require = 0)
-    private void lovevivi$renderText(Font f, int x, int y, Matrix4f m, MultiBufferSource.BufferSource b, CallbackInfo ci) {
-        if (lovevivi$isGrouped && lovevivi$entries != null) {
+    private void apothInf$renderText(Font font, int x, int y, Matrix4f matrix, MultiBufferSource.BufferSource buffer, CallbackInfo ci) {
+        if (this.apothInf$isGrouped && this.apothInf$entries != null) {
             ci.cancel();
-            GemTooltipRenderer.renderText(lovevivi$entries, this.spacing, x, y, m, b, f);
+            GemTooltipRenderer.renderText(this.apothInf$entries, this.spacing, x, y, matrix, buffer, font);
         }
     }
 }

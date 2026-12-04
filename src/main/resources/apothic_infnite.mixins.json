@@ -3,26 +3,28 @@
   "minVersion": "0.8",
   "package": "com.maxwell.apothic_infnite.mixin",
   "refmap": "apothic_infnite.refmap.json",
+  "plugin": "com.maxwell.apothic_infnite.mixin.ApothicInfiniteMixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "affix.ReforgingMenuMixin",
-    "SocketTooltipGroupingMixin",
-    "loot.LootControllerMixin",
-    "loot.LootCategoryMixin",
-    "ShortStatMixin",
-    "enchant.EnchHooksModifierMixin",
-    "enchant.RealEnchantmentHelperMixin",
-    "enchant.ApothEnchantmentMenuMixin",
-    "augment.AugmentingScreenMixin",
-    "augment.AugmentingMenuMixin",
     "affix.AffixInstanceMixin",
     "affix.AttributeAffixMixin",
+    "affix.ReforgingMenuMixin",
+    "augment.AugmentingMenuMixin",
+    "compat.AncientReforgingMenuMixin",
+    "compat.EsotericReforgingMenuMixin",
+    "enchant.ApothEnchantmentMenuMixin",
+    "enchant.EnchHooksModifierMixin",
+    "enchant.EnchantmentHelperMixin",
     "enchant.EnchantmentMixin",
-    "addon.EsotericReforgingMenuMixin",
-    "addon.AncientReforgingMenuMixin",
-    "enchant.EnchantmentHelperMixin"
+    "enchant.RealEnchantmentHelperMixin",
+    "loot.LootCategoryMixin",
+    "loot.LootControllerMixin",
+    "spawner.ShortStatMixin"
   ],
-  "client": [],
+  "client": [
+    "client.AugmentingScreenMixin",
+    "client.SocketTooltipGroupingMixin"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1

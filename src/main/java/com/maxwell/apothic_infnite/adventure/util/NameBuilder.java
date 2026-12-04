@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.*;
 
 public class NameBuilder {
+
     public static void buildAndApplyInfiniteName(ItemStack stack, LootRarity rarity, long randomSeed) {
         if (stack == null || stack.isEmpty()) {
             return;
@@ -21,28 +22,34 @@ public class NameBuilder {
         if (affixes == null || affixes.isEmpty()) {
             return;
         }
+
         List<AffixInstance> nameList = new ArrayList<>();
         for (Map.Entry<DynamicHolder<? extends Affix>, AffixInstance> entry : affixes.entrySet()) {
             if (entry.getKey() != null && entry.getKey().isBound() && entry.getValue() != null) {
-                Component testPrefix = entry.getValue().getName(true);
-                if (testPrefix != null) {
+                if (entry.getValue().getName(true) != null) {
                     nameList.add(entry.getValue());
                 }
             }
         }
+
         if (nameList.isEmpty()) {
             return;
         }
-        Random jRand = new Random(randomSeed);
-        Collections.shuffle(nameList, jRand);
+
+        Collections.shuffle(nameList, new Random(randomSeed));
+
         MutableComponent prefix = Component.empty();
         int prefixCount = nameList.size() > 1 ? nameList.size() - 1 : 1;
         for (int i = 0; i < prefixCount; i++) {
             if (i > 0) {
                 prefix.append(Component.literal(" "));
             }
-            prefix.append(nameList.get(i).getName(true));
+            Component part = nameList.get(i).getName(true);
+            if (part != null) {
+                prefix.append(part);
+            }
         }
+
         Object suffix = "";
         if (nameList.size() > 1) {
             Component testSuffix = nameList.get(nameList.size() - 1).getName(false);
@@ -50,6 +57,7 @@ public class NameBuilder {
                 suffix = testSuffix;
             }
         }
+
         String key = nameList.size() > 1 ? "misc.apotheosis.affix_name.three" : "misc.apotheosis.affix_name.two";
         Style style = rarity != null ? Style.EMPTY.withColor(rarity.getColor()) : Style.EMPTY;
         MutableComponent customName = Component.translatable(key, prefix, "", suffix).withStyle(style);

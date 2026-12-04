@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(value = AffixInstance.class, remap = false)
 public class AffixInstanceMixin {
     @ModifyConstant(method = "withNewLevel", constant = @Constant(floatValue = 1.0F))
-    private float liftInternalLevelClamp(float original) {
-        return InfiniteConfig.MAX_AFFIX_LEVEL.get().floatValue();
+    private float apothInf$liftInternalLevelClamp(float original) {
+        return InfiniteConfig.getSafe(InfiniteConfig.MAX_AFFIX_LEVEL).floatValue();
     }
 }
