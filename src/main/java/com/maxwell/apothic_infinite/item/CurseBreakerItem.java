@@ -45,10 +45,6 @@ public class CurseBreakerItem extends Item {
 
         EnchantmentHelper.setEnchantments(cleanedEnchants, target);
 
-        if (!player.getAbilities().instabuild) {
-            scroll.shrink(1);
-        }
-
         if (!player.level().isClientSide) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5F, 1.5F);
         }
