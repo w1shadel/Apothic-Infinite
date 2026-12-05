@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "apothic_infnite:item/curse_breaker"
+    "layer0": "apothic_infinite:item/curse_breaker"
   }
 }
